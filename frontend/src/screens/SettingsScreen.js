@@ -15,13 +15,16 @@ import {
 } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import { updateSettings } from '../redux/settingsSlice';
+import { logout } from '../redux/authSlice';
+import { clearCart } from '../redux/cartSlice';
 import PrinterService from '../services/PrinterService';
 import { COLORS, SHADOWS } from '../utils/styles';
-import { exportDataAsJson, pickAndImportFile } from '../services/DataShareService';
+import { exportDataAsJson, pickAndImportFile, exportFullBackup, pickAndImportFullBackup } from '../services/DataShareService';
 
 const SettingsScreen = () => {
   const dispatch = useDispatch();
   const settings = useSelector((state) => state.settings);
+  const username = useSelector((state) => state.auth.username);
 
   // Form States
   const [shopName, setShopName] = useState(settings.shopName);
@@ -38,6 +41,7 @@ const SettingsScreen = () => {
 
   // Export Date State
   const [exportDate, setExportDate] = useState(new Date().toISOString().split('T')[0]);
+  const [backupBusy, setBackupBusy] = useState(false);
 
   // Printer Scanning
   const [scanning, setScanning] = useState(false);
@@ -70,6 +74,38 @@ const SettingsScreen = () => {
 
   const handleImport = async () => {
     await pickAndImportFile();
+  };
+
+  const handleFullExport = async () => {
+    setBackupBusy(true);
+    try {
+      await exportFullBackup();
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleFullImport = async () => {
+    setBackupBusy(true);
+    try {
+      await pickAndImportFullBackup();
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleLogout = () => {
+    Alert.alert('Logout', 'Are you sure you want to log out?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: () => {
+          dispatch(clearCart());
+          dispatch(logout());
+        },
+      },
+    ]);
   };
 
   // Android BLE Permissions check at runtime (Android 12+)
@@ -198,6 +234,37 @@ const SettingsScreen = () => {
           </View>
           <Text style={styles.toggleDesc}>
             Exported JSON files can be shared via WhatsApp/Bluetooth and imported on another device.
+          </Text>
+
+          <View style={styles.divider} />
+
+          <Text style={styles.cardHeader}>🗄️ Full Backup (All Data)</Text>
+          <View style={styles.rowBetween}>
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: COLORS.accent }]}
+              onPress={handleFullExport}
+              disabled={backupBusy}
+            >
+              {backupBusy ? (
+                <ActivityIndicator color="#FFF" />
+              ) : (
+                <Text style={styles.actionBtnText}>🗄️ Export Full Backup</Text>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: COLORS.warning }]}
+              onPress={handleFullImport}
+              disabled={backupBusy}
+            >
+              {backupBusy ? (
+                <ActivityIndicator color="#FFF" />
+              ) : (
+                <Text style={styles.actionBtnText}>♻️ Restore Full Backup</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.toggleDesc}>
+            Backs up all products, customers, and invoices in one file — use this for disaster recovery (e.g. before switching devices).
           </Text>
         </View>
 
@@ -448,6 +515,18 @@ const SettingsScreen = () => {
           )}
         </View>
 
+        {/* Account Card */}
+        <View style={styles.card}>
+          <Text style={styles.cardHeader}>👤 Account</Text>
+          {username ? <Text style={styles.toggleDesc}>Logged in as {username}</Text> : null}
+          <TouchableOpacity
+            style={[styles.saveBtn, { backgroundColor: COLORS.danger, marginTop: 12, marginBottom: 0 }]}
+            onPress={handleLogout}
+          >
+            <Text style={styles.saveBtnText}>🚪 Logout</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.footerBranding}>
           <Text style={styles.footerLogo}>O₃ POS SYSTEM</Text>
           <Text style={styles.footerCopyright}>© 2026 O3 Professional. All rights reserved.</Text>
@@ -564,7 +643,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 42,
     ...SHADOWS.small,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.borderLight,
+    marginVertical: 16,
   },
   actionBtnText: {
     color: COLORS.textWhite,

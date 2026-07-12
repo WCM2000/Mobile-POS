@@ -13,6 +13,14 @@
     },
     "android": {
       "package": "com.mobile.pos"
-    }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to scan product barcodes."
+        }
+      ]
+    ]
   }
 }

@@ -21,6 +21,7 @@ import { updateSettings } from '../redux/settingsSlice';
 import PrinterService from '../services/PrinterService';
 import { COLORS, SHADOWS } from '../utils/styles';
 import { getProductsLocal, getDb, addInvoiceLocal } from '../services/LocalDbService';
+import BarcodeScannerModal from '../components/BarcodeScannerModal';
 
 const { width, height } = Dimensions.get('window');
 const isTablet = width > 768;
@@ -31,6 +32,7 @@ const PosBillingScreen = () => {
   // Redux States
   const { items, subTotal, discountAmount, taxRate, taxInclusive, taxAmount, grandTotal } = useSelector((state) => state.cart);
   const settings = useSelector((state) => state.settings);
+  const username = useSelector((state) => state.auth.username);
 
   // Component States
   const [products, setProducts] = useState([]);
@@ -57,6 +59,9 @@ const PosBillingScreen = () => {
   const [scanning, setScanning] = useState(false);
   const [devices, setDevices] = useState([]);
   const [showPrinterList, setShowPrinterList] = useState(false);
+
+  // Barcode Scanning State
+  const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
 
   const [newCustomerName, setNewCustomerName] = useState('');
   const [newCustomerPhone, setNewCustomerPhone] = useState('');
@@ -168,7 +173,8 @@ const PosBillingScreen = () => {
           quantity: item.quantity,
           price: item.price,
         })),
-        invoiceType
+        invoiceType,
+        username
       );
 
       // 2. Update stock levels in local DB
@@ -347,6 +353,16 @@ const PosBillingScreen = () => {
     return cartItem ? cartItem.quantity : 0;
   };
 
+  const handleBarcodeScanned = (data) => {
+    setBarcodeScannerVisible(false);
+    const matchedProduct = products.find((p) => p.barcode && p.barcode === data);
+    if (matchedProduct) {
+      dispatch(addToCart({ ...matchedProduct, id: matchedProduct.id }));
+    } else {
+      Alert.alert('Not Found', 'No product matches this barcode.');
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Upper Terminal Control Panel */}
@@ -389,12 +405,18 @@ const PosBillingScreen = () => {
         <View style={styles.catalogSection}>
           <View style={styles.searchBarContainer}>
             <TextInput
-              style={styles.searchBar}
+              style={[styles.searchBar, { flex: 1 }]}
               placeholder="🔍 Search items by name..."
               placeholderTextColor={COLORS.textMuted}
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
+            <TouchableOpacity
+              style={styles.scanIconBtn}
+              onPress={() => setBarcodeScannerVisible(true)}
+            >
+              <Text style={styles.scanIconBtnText}>📷</Text>
+            </TouchableOpacity>
           </View>
 
           {loading && products.length === 0 ? (
@@ -793,6 +815,12 @@ const PosBillingScreen = () => {
           </View>
         </View>
       </Modal>
+
+      <BarcodeScannerModal
+        visible={barcodeScannerVisible}
+        onScanned={handleBarcodeScanned}
+        onClose={() => setBarcodeScannerVisible(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -878,6 +906,9 @@ const styles = StyleSheet.create({
   },
   searchBarContainer: {
     marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   searchBar: {
     backgroundColor: COLORS.lightCard,
@@ -888,6 +919,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontSize: 15,
     color: COLORS.textDark,
+  },
+  scanIconBtn: {
+    backgroundColor: COLORS.darkBg,
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scanIconBtnText: {
+    fontSize: 18,
   },
   productCard: {
     flex: 1,

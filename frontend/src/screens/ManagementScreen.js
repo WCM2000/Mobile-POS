@@ -17,6 +17,7 @@ import {
 import { useSelector } from 'react-redux';
 import { getDb, getProductsLocal, addProductLocal } from '../services/LocalDbService';
 import { COLORS, SHADOWS } from '../utils/styles';
+import BarcodeScannerModal from '../components/BarcodeScannerModal';
 
 const { width } = Dimensions.get('window');
 
@@ -42,6 +43,8 @@ const ManagementScreen = () => {
   const [prodName, setProdName] = useState('');
   const [prodPrice, setProdPrice] = useState('');
   const [prodStock, setProdStock] = useState('');
+  const [prodBarcode, setProdBarcode] = useState('');
+  const [scannerVisible, setScannerVisible] = useState(false);
 
   // Form Fields - Customer
   const [custName, setCustName] = useState('');
@@ -81,6 +84,7 @@ const ManagementScreen = () => {
     setProdName('');
     setProdPrice('');
     setProdStock('10');
+    setProdBarcode('');
     setItemModalVisible(true);
   };
 
@@ -89,7 +93,13 @@ const ManagementScreen = () => {
     setProdName(item.name);
     setProdPrice(item.price.toString());
     setProdStock(item.stock.toString());
+    setProdBarcode(item.barcode || '');
     setItemModalVisible(true);
+  };
+
+  const handleBarcodeScanned = (data) => {
+    setProdBarcode(data);
+    setScannerVisible(false);
   };
 
   const handleSaveProduct = async () => {
@@ -103,12 +113,12 @@ const ManagementScreen = () => {
       const db = getDb();
       if (editingItem) {
         await db.runAsync(
-          'UPDATE products SET name = ?, price = ?, stock = ?, category = ? WHERE id = ?',
-          [prodName, parseFloat(prodPrice), parseInt(prodStock), '', editingItem.id]
+          'UPDATE products SET name = ?, price = ?, stock = ?, category = ?, barcode = ? WHERE id = ?',
+          [prodName, parseFloat(prodPrice), parseInt(prodStock), '', prodBarcode, editingItem.id]
         );
         Alert.alert('Success', 'Product updated successfully.');
       } else {
-        await addProductLocal(prodName, parseFloat(prodPrice), parseInt(prodStock));
+        await addProductLocal(prodName, parseFloat(prodPrice), parseInt(prodStock), '', '', prodBarcode);
         Alert.alert('Success', 'Product created successfully.');
       }
       setItemModalVisible(false);
@@ -429,6 +439,25 @@ const ManagementScreen = () => {
               </View>
 
               <View style={styles.modalInputGroup}>
+                <Text style={styles.modalLabel}>Barcode (optional)</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <TextInput
+                    style={[styles.modalInput, { flex: 1 }]}
+                    placeholder="e.g. 8901030811057"
+                    placeholderTextColor={COLORS.textMuted}
+                    value={prodBarcode}
+                    onChangeText={setProdBarcode}
+                  />
+                  <TouchableOpacity
+                    style={styles.scanIconBtn}
+                    onPress={() => setScannerVisible(true)}
+                  >
+                    <Text style={styles.scanIconBtnText}>📷</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View style={styles.modalInputGroup}>
                 <Text style={styles.modalLabel}>Unit Price ({settings.currency}) *</Text>
                 <TextInput
                   style={styles.modalInput}
@@ -534,6 +563,12 @@ const ManagementScreen = () => {
           </View>
         </View>
       </Modal>
+
+      <BarcodeScannerModal
+        visible={scannerVisible}
+        onScanned={handleBarcodeScanned}
+        onClose={() => setScannerVisible(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -767,6 +802,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 14,
     color: COLORS.textDark,
+  },
+  scanIconBtn: {
+    backgroundColor: COLORS.darkBg,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scanIconBtnText: {
+    fontSize: 18,
   },
   modalSaveBtn: {
     backgroundColor: COLORS.darkBg,

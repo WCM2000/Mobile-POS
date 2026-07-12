@@ -1,6 +1,7 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import DashboardScreen from '../screens/DashboardScreen';
 import PosBillingScreen from '../screens/PosBillingScreen';
 import ManagementScreen from '../screens/ManagementScreen';
 import ReportsScreen from '../screens/ReportsScreen';
@@ -41,8 +42,19 @@ const TabNavigator = () => {
         },
       }}
     >
-      <Tab.Screen 
-        name="POS Cashier" 
+      <Tab.Screen
+        name="Dashboard"
+        component={DashboardScreen}
+        options={{
+          title: '🏠 Dashboard Overview',
+          tabBarLabel: 'Dashboard',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="view-dashboard" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="POS Cashier"
         component={PosBillingScreen} 
         options={{
           title: '💵 Cashier Terminal',

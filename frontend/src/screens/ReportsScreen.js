@@ -372,7 +372,10 @@ const ReportsScreen = () => {
                 <View style={styles.cardDivider} />
 
                 <View style={styles.cardBody}>
-                  <Text style={styles.custName}>👤 {item.customerName || 'Walk-in Customer'}</Text>
+                  <View>
+                    <Text style={styles.custName}>👤 {item.customerName || 'Walk-in Customer'}</Text>
+                    <Text style={styles.cashierName}>🧑‍💼 Cashier: {item.cashier || 'Unknown'}</Text>
+                  </View>
                   <Text style={styles.grandTotal}>
                     {settings.currency}{item.grandTotal.toFixed(2)}
                   </Text>
@@ -659,6 +662,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: COLORS.textDark,
+  },
+  cashierName: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginTop: 2,
   },
   grandTotal: {
     fontSize: 16,

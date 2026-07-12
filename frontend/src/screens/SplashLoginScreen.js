@@ -12,14 +12,16 @@ import {
   Platform,
   ActivityIndicator,
   Animated,
+  Alert,
 } from 'react-native';
 import { COLORS, SHADOWS } from '../utils/styles';
+import { verifyLogin } from '../services/AuthService';
 
 const { width, height } = Dimensions.get('window');
 
 const SplashLoginScreen = ({ onLoginSuccess }) => {
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
 
@@ -72,27 +74,24 @@ const SplashLoginScreen = ({ onLoginSuccess }) => {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!username || !password) {
-      alert('Please fill in all fields');
+      Alert.alert('Missing Fields', 'Please fill in all fields');
       return;
     }
     setLoading(true);
-    // Simulate API authorization call
-    setTimeout(() => {
+    try {
+      const user = await verifyLogin(username, password);
+      if (user) {
+        onLoginSuccess(username);
+      } else {
+        setLoading(false);
+        Alert.alert('Login Failed', 'Invalid username or password.');
+      }
+    } catch (error) {
       setLoading(false);
-      onLoginSuccess();
-    }, 1500);
-  };
-
-  const triggerQuickLogin = () => {
-    setUsername('admin');
-    setPassword('admin123');
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      onLoginSuccess();
-    }, 800);
+      Alert.alert('Login Failed', 'Something went wrong. Please try again.');
+    }
   };
 
   if (showSplash) {
@@ -186,10 +185,6 @@ const SplashLoginScreen = ({ onLoginSuccess }) => {
               ) : (
                 <Text style={styles.loginBtnText}>Sign In</Text>
               )}
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.quickLoginBtn} onPress={triggerQuickLogin}>
-              <Text style={styles.quickLoginText}>✨ Quick Demo Login</Text>
             </TouchableOpacity>
           </Animated.View>
 
@@ -388,20 +383,6 @@ const styles = StyleSheet.create({
     color: COLORS.textWhite,
     fontSize: 16,
     fontWeight: '700',
-  },
-  quickLoginBtn: {
-    borderColor: COLORS.primary,
-    borderWidth: 1.5,
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 12,
-  },
-  quickLoginText: {
-    color: COLORS.primaryDark,
-    fontWeight: '700',
-    fontSize: 14,
   },
   loginSystemInfo: {
     flexDirection: 'row',

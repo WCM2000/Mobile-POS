@@ -1,30 +1,26 @@
 # Mobile POS (Point of Sale) System
 
-A modern, full-stack Mobile Point of Sale (POS) application built with React Native (Expo) and Node.js. This system allows businesses to manage inventory, process sales, and print thermal receipts directly from a mobile device.
+A modern, offline-first Mobile Point of Sale (POS) application built with React Native (Expo). This system allows businesses to manage inventory, process sales, and print thermal receipts directly from a mobile device — all data lives on-device, so it works with no internet connection and no server to run.
 
 ## 🚀 Features
 
-- **📊 Dashboard**: Real-time overview of sales and business metrics.
+- **🏠 Dashboard**: Real-time overview of today's revenue, transactions, low stock, and recent invoices.
 - **🛒 POS Billing**: Easy-to-use interface for processing customer orders and payments.
-- **📦 Inventory Management**: Track products, stock levels, and pricing.
-- **🖨️ Thermal Printing**: Support for thermal receipt printers via Bluetooth/USB/Network.
-- **🔄 State Management**: Robust state handling using Redux Toolkit.
+- **📦 Inventory & Customer Management**: Track products, stock levels, pricing, and customer profiles.
+- **🖨️ Thermal Printing**: Support for thermal receipt printers via Bluetooth.
+- **🔐 Login & Cashier Tracking**: Local login accounts, with every sale tagged to the cashier who processed it.
+- **💾 Offline-First Storage**: All data (products, customers, invoices) is stored on-device in SQLite — no backend required.
+- **📤 Backup & Restore**: Export/import invoices by date, or a full backup (products + customers + invoices) as a shareable JSON file.
+- **🔄 State Management**: Robust state handling using Redux Toolkit, with settings persisted across restarts.
 - **📱 Cross-Platform**: Runs on Android and iOS thanks to Expo.
 
 ## 🛠️ Tech Stack
 
-### Frontend
 - **Framework**: React Native (Expo SDK 51)
 - **Navigation**: React Navigation (Bottom Tabs)
 - **State Management**: Redux Toolkit
+- **Local Database**: SQLite (`expo-sqlite`)
 - **Styling**: React Native StyleSheet
-- **API Client**: Axios
-
-### Backend
-- **Runtime**: Node.js
-- **Framework**: Express.js
-- **Database**: MongoDB (Mongoose)
-- **Environment**: Dotenv
 
 ---
 
@@ -32,7 +28,6 @@ A modern, full-stack Mobile Point of Sale (POS) application built with React Nat
 
 Before you begin, ensure you have the following installed:
 - [Node.js](https://nodejs.org/) (v18 or newer)
-- [MongoDB](https://www.mongodb.com/try/download/community) (Running locally or a cloud URI)
 - [Expo Go](https://expo.dev/go) app on your mobile device (for testing)
 
 ---
@@ -45,27 +40,8 @@ git clone https://github.com/your-username/mobile-pos.git
 cd mobile-pos
 ```
 
-### 2. Backend Setup
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file (optional if using defaults):
-   ```env
-   PORT=5000
-   MONGO_URI=mongodb://localhost:27017/mobile_pos
-   ```
-4. Start the backend:
-   ```bash
-   node server.js
-   ```
-
-### 3. Frontend Setup
-1. Open a new terminal and navigate to the frontend directory:
+### 2. Frontend Setup
+1. Navigate to the frontend directory:
    ```bash
    cd frontend
    ```
@@ -83,10 +59,9 @@ cd mobile-pos
 
 ## 📱 Running the App
 
-1. Ensure your backend is running.
-2. Ensure your mobile device and computer are on the **same Wi-Fi network**.
-3. Scan the QR code displayed in the terminal using the **Expo Go** app.
-4. If you face issues with Expo Go version mismatch (e.g., Device has SDK 54 but project is SDK 51), you can upgrade the project by running:
+1. Ensure your mobile device and computer are on the **same Wi-Fi network** (only needed for the Expo Go connection — the app itself works fully offline once loaded).
+2. Scan the QR code displayed in the terminal using the **Expo Go** app.
+3. If you face issues with Expo Go version mismatch (e.g., Device has SDK 54 but project is SDK 51), you can upgrade the project by running:
    ```bash
    npx expo install expo@latest --fix
    ```
@@ -96,22 +71,15 @@ cd mobile-pos
 ## 📂 Project Structure
 
 ```text
-├── backend/
-│   ├── controllers/    # Request handlers
-│   ├── models/         # Mongoose schemas
-│   ├── routes/         # API endpoints
-│   └── server.js       # Entry point
-├── frontend/
-│   ├── src/
-│   │   ├── components/ # Reusable UI components
-│   │   ├── navigation/ # React Navigation setup
-│   │   ├── redux/      # Store and slices (cart, inventory)
-│   │   ├── screens/    # Main application screens
-│   │   ├── services/   # API calling logic
-│   │   └── utils/      # Helper functions
-│   ├── App.tsx         # Root component
-│   └── app.json        # Expo configuration
-└── README.md
+frontend/
+├── src/
+│   ├── navigation/  # React Navigation setup
+│   ├── redux/       # Store and slices (cart, settings, auth)
+│   ├── screens/      # Main application screens
+│   ├── services/     # Local DB, auth, printer, backup/export logic
+│   └── utils/        # Helper functions
+├── App.tsx           # Root component
+└── app.json          # Expo configuration
 ```
 
 ## 🤝 Contributing
