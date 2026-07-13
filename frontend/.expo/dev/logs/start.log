@@ -1,0 +1,16 @@
+{"_e":"root:init","_t":1783970662175,"format":"v0-jsonl","version":"57.0.6"}
+{"_e":"env:mode","_t":1783970662176,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1783970662181,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1783970662635,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1783970663114,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1783970663499,"plugins":[]}
+{"_e":"metro:instantiate","_t":1783970669681,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:server_log","_t":1783970677996,"level":"error","data":["An unknown error occurred while installing React Native DevTools. Details:\n\n[160992:0714/005436.722600:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:166] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /home/wenura/.cache/dotslash/64/ed7915e5fef86802e862c274e17f780fa75388/React Native DevTools-linux-x64/chrome-sandbox is owned by root and has mode 4755.\n"]}
+{"_e":"root:init","_t":1783971351144,"format":"v0-jsonl","version":"57.0.6"}
+{"_e":"env:mode","_t":1783971351144,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1783971351147,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1783971351347,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1783971351570,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1783971351778,"plugins":[]}
+{"_e":"metro:server_log","_t":1783971353397,"level":"error","data":["An unknown error occurred while installing React Native DevTools. Details:\n\nLaunchProcess: failed to execvp:\n/home/wenura/.cache/dotslash/64/ed7915e5fef86802e862c274e17f780fa75388/React\n[163194:0714/010551.677866:FATAL:content/browser/zygote_host/zygote_host_impl_linux.cc:207] Check failed: . : Invalid argument (22)\n"]}
+{"_e":"metro:instantiate","_t":1783971354966,"atlas":false,"workers":6,"host":"::","port":8081}
